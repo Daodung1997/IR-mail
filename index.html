@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo Tổng Quan & Đặc Tả Chi Tiết Hệ Thống DBHUB IR Mail Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+            --surface-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-amber: #f59e0b;
+            --accent-purple: #8b5cf6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--surface-bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            font-size: 14.5px;
+            -webkit-print-color-adjust: exact;
+        }
+
+        .container { display: flex; min-height: 100vh; }
+
+        .sidebar {
+            width: 320px;
+            background: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            position: fixed;
+            top: 0; bottom: 0; left: 0;
+            overflow-y: auto;
+            padding: 30px 20px;
+            z-index: 100;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.02);
+        }
+
+        .sidebar-brand {
+            font-weight: 900;
+            font-size: 17px;
+            color: var(--primary);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.5px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .sidebar-menu { list-style: none; }
+        .sidebar-menu li { margin-bottom: 5px; }
+        .sidebar-menu a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 12px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .sidebar-menu a:hover { background: var(--primary-light); color: var(--primary); }
+
+        .main-content {
+            margin-left: 320px;
+            flex: 1;
+            padding: 40px 50px;
+            max-width: 1350px;
+        }
+
+        .header-card {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 24px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.12);
+        }
+
+        .header-card h1 { font-size: 28px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 12px; color: #ffffff; }
+        .header-card p { color: #94a3b8; font-size: 14px; max-width: 900px; line-height: 1.7; }
+
+        .meta-badges { display: flex; gap: 10px; margin-top: 25px; flex-wrap: wrap; }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge-blue { background: rgba(37, 99, 235, 0.25); color: #60a5fa; border: 1px solid rgba(96, 165, 250, 0.4); }
+        .badge-green { background: rgba(16, 185, 129, 0.25); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.4); }
+        .badge-purple { background: rgba(139, 92, 246, 0.25); color: #a78bfa; border: 1px solid rgba(167, 139, 250, 0.4); }
+
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        h2 { font-size: 20px; font-weight: 800; color: var(--text-main); margin-bottom: 22px; padding-bottom: 12px; border-bottom: 2px solid #e2e8f0; display: flex; align-items: center; gap: 10px; }
+        h3 { font-size: 15.5px; font-weight: 800; color: var(--primary-dark); margin: 28px 0 14px 0; display: flex; align-items: center; gap: 8px; }
+        h4 { font-size: 14px; font-weight: 700; color: var(--text-main); margin: 18px 0 8px 0; }
+
+        p { margin-bottom: 14px; color: var(--text-muted); text-align: justify; }
+        ul, ol { margin-bottom: 18px; padding-left: 24px; color: var(--text-muted); }
+        li { margin-bottom: 8px; }
+
+        .callout { padding: 20px 24px; border-radius: 14px; margin: 20px 0; font-size: 13.5px; line-height: 1.7; }
+        .callout-info { background: #eff6ff; border-left: 5px solid var(--primary); color: #1e40af; }
+        .callout-warning { background: #fffbeb; border-left: 5px solid var(--accent-amber); color: #92400e; }
+        .callout-success { background: #ecfdf5; border-left: 5px solid var(--accent-green); color: #065f46; }
+
+        .diagram-box {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 18px;
+            padding: 25px;
+            margin: 25px 0 15px 0;
+            text-align: center;
+            overflow-x: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .diagram-box:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.08);
+        }
+
+        .diagram-box svg {
+            min-width: 850px;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .diagram-title {
+            font-size: 11.5px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .diagram-explain {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 30px;
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .diagram-explain strong { color: var(--primary-dark); }
+
+        .step-block {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .step-block h4 {
+            color: var(--primary);
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .zoom-hint {
+            font-size: 10px;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        #diagramModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        #modalBox {
+            position: relative;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 24px;
+            max-width: 95vw;
+            max-height: 90vh;
+            overflow: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+        }
+
+        #closeModal {
+            position: sticky;
+            top: 0;
+            float: right;
+            border: none;
+            background: #f1f5f9;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #475569;
+            z-index: 10;
+        }
+        #closeModal:hover { background: #fee2e2; color: #ef4444; }
+
+        #modalSvgContainer svg {
+            width: 100% !important;
+            height: auto !important;
+            min-width: 1000px;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin: 22px 0; font-size: 13px; }
+        th { background: #f1f5f9; color: #334155; font-weight: 800; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; padding: 14px 16px; text-align: left; border-bottom: 2px solid var(--border-color); }
+        td { padding: 14px 16px; border-bottom: 1px solid var(--border-color); color: var(--text-main); vertical-align: top; }
+        tr:nth-child(even) td { background: #f8fafc; }
+        tr:hover td { background: #f1f5f9; }
+
+        code { font-family: monospace; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: #e11d48; font-size: 12px; }
+
+        .tag-status { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+        .tag-active { background: #dcfce7; color: #15803d; }
+        .tag-blocked { background: #fee2e2; color: #b91c1c; }
+        .tag-pk { background: #e0e7ff; color: #3730a3; font-weight: 800; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+        .tag-fk { background: #fef3c7; color: #92400e; font-weight: 800; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+
+        @media print {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 0; max-width: 100%; }
+            .section-card { page-break-inside: avoid; border: 1px solid #ccc; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="diagramModal">
+    <div id="modalBox">
+        <button id="closeModal" title="Close (Esc)">✕</button>
+        <div id="modalSvgContainer"></div>
+    </div>
+</div>
+
+<div class="container">
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            🚀 DBHUB IR MAIL SPEC
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#sec1">Chương 1: Tổng quan Chức năng & Use Case</a></li>
+            <li><a href="#sec2">Chương 2: Luồng Dữ liệu DFD & Vòng đời Subscriber</a></li>
+            <li><a href="#sec3">Chương 3: Quy trình Gửi Mail Tự động & Thủ công</a></li>
+            <li><a href="#sec4">Chương 4: Biểu đồ ERD & Từ điển Cơ sở Dữ liệu (Schema)</a></li>
+            <li><a href="#sec5">Chương 5: Sơ đồ Triển khai Hạ tầng AWS Cloud</a></li>
+            <li><a href="#sec6">Chương 6: Phân quyền & RBAC Matrix</a></li>
+            <li><a href="#sec7">Chương 7: Ma trận Test Cases QA</a></li>
+            <li><a href="#sec8">Chương 8: Phân tích Chi tiết Từng Chức năng cho Dev & QA</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <div class="header-card">
+            <h1>BÁO CÁO TỔNG QUAN VẬN HÀNH & ĐẶC TẢ CHI TIẾT HỆ THỐNG</h1>
+            <p>Tài liệu Đặc tả Kiến trúc, Biểu đồ ERD Quan hệ Dữ liệu, Sơ đồ Luồng Hoạt động (Activity/Sequence Diagrams) & Từ điển Dữ liệu Chi tiết (DBHUB IR Mail Platform). Tích hợp 15+ Sơ đồ Đồ họa kèm <strong>Giải thích chi tiết các bước vận hành từng chức năng cho Dev & QA</strong>. <strong>Nhấn chuột vào bất kỳ sơ đồ nào để phóng to (Zoom/Lightbox).</strong></p>
+            <div class="meta-badges">
+                <span class="badge badge-blue">OpenSpec Architecture 1.0</span>
+                <span class="badge badge-green">Detailed Step-by-Step Functional Guide</span>
+                <span class="badge badge-purple">Developer & QA Handover Guide</span>
+            </div>
+        </div>
+
+        <!-- Section 1 -->
+        <div id="sec1" class="section-card">
+            <h2>📌 CHƯƠNG 1: BẢN ĐỒ CHỨC NĂNG & SƠ ĐỒ USE CASE HỆ THỐNG</h2>
+            <p>Hệ thống DBHUB IR Mail được thiết kế theo mô hình SaaS Multi-Tenant phục vụ Doanh nghiệp niêm yết (Tenants) phát hành tin tức IR tự động và thủ công đến Nhà đầu tư.</p>
+
+            <h3>1.1 Data Flow Diagram Level 0 (Context Diagram - DFD Cấp 0)</h3>
+            <div class="diagram-box">
+                <div class="diagram-title">
+                    <span>SƠ ĐỒ 1.1: DATA FLOW DIAGRAM DFD LEVEL 0 (CONTEXT DIAGRAM)</span>
+                    <span class="zoom-hint">🔍 Nhấp để phóng to</span>
+                </div>
+                <pre class="mermaid">
+graph LR
+    READER["👤 Nhà đầu tư (Reader)"]
+    ADMIN["👤 Admin/Viewer (Doanh nghiệp)"]
+    
+    subgraph SYSTEM["DBHUB IR Mail System"]
+        CORE["Hệ thống IR Mail Platform"]
+    end
+    
+    EIR["🌐 Pronexus E-IR API"]
+    BLAST["📧 BlastEngine Mail Gateway"]
+    GSHEET["📊 Google Sheets Sync Engine"]
+    
+    READER -->|"1. Form Registration / Double Opt-In"| CORE
+    CORE -->|"2. Verification / IR News Mail"| READER
+    
+    ADMIN -->|"3. Template / Campaign / User Config"| CORE
+    CORE -->|"4. Dashboard Analytics / Audit Logs"| ADMIN
+    
+    EIR -->|"5. JSON Disclosure Items"| CORE
+    CORE -->|"6. API Polling Request (2-5m)"| EIR
+    
+    CORE -->|"7. Bulk Mail Send Request"| BLAST
+    BLAST -->|"8. Delivery Status Result"| CORE
+    
+    GSHEET -->|"9. Subscriber List Feed"| CORE
+    CORE -->|"10. API Read Request"| GSHEET
+                </pre>
+            </div>
+            <div class="diagram-explain">
+                <strong>💡 Giải thích ngắn gọn Sơ đồ 1.1 (DFD Context Cấp 0):</strong>
+                Sơ đồ bối cảnh mô tả 10 luồng trao đổi dữ liệu chính giữa <strong>Core System (IR Mail)</strong> với 5 thực thể xung quanh: Nhà đầu tư nhận thư (Reader), Quản trị viên doanh nghiệp (Admin), Cổng thông tin tài chính chứng khoán (Pronexus E-IR), Cổng phát mail đại trà (BlastEngine Gateway) và Google Sheets Data Feed.
+            </div>
+
+            <h3>1.2 System Feature Map (Bản đồ Chức năng Hệ thống)</h3>
+            <div class="diagram-box">
+                <div class="diagram-title">
+                    <span>SƠ ĐỒ 1.2: SYSTEM FEATURE MAP (BẢN ĐỒ CHỨC NĂNG HỆ THỐNG)</span>
+                    <span class="zoom-hint">🔍 Nhấp để phóng to</span>
+                </div>
+                <pre class="mermaid">
+graph TD
+    Root["🚀 DBHUB IR MAIL PLATFORM"]
+
+    subgraph TenantPortal ["🏢 CỔNG DOANH NGHIỆP (TENANT ADMIN PORTAL)"]
+        B1["Dashboard Analytics (Biểu đồ 12 tháng, Top Campaigns, Plan Quotas)"]
+        B2["Quản lý Accounts Nội bộ (ADMIN / VIEWER, Temp Password)"]
+        B3["Quản lý Subscribers (Lọc Status, Import CSV, Sync Sheet, Tra cứu Lịch sử Audit Log)"]
+        B4["Quản lý Email Templates (Cards/List View, Pagination, Interpolation)"]
+        B5["Quản lý Email Campaigns (Compose 2 cột, Live Recipient Counter, Polling)"]
+    end
+
+    subgraph PublicPortal ["🌐 CỔNG CÔNG KHAI (PUBLIC PORTAL)"]
+        P1["Form Đăng ký Public /register/:code (Terms Iframe, Realtime Validation)"]
+        P2["Đăng ký 2 bước Double Opt-In (/verify/:token, Auto Welcome Email)"]
+        P3["Hủy đăng ký Unsubscribe (/unsubscribe/:token)"]
+    end
+
+    subgraph OperatorPortal ["👑 CỔNG VẬN HÀNH (SUPER ADMIN OPERATOR PORTAL)"]
+        O1["Quản lý Tenants Companies (Onboard Tenant, Plan Quotas, Admin Account)"]
+        O2["Quản lý Gói cước Plans (Max Subscribers Limit)"]
+        O3["Quản lý Nhân sự Operators (5 Cấp bậc ADMIN, MANAGER, HR, ACCOUNTANT, STAFF)"]
+    end
+
+    subgraph AutoEngine ["⚡ AUTOMATED ENGINE & PIPELINE"]
+        E1["Pronexus E-IR Polling API (Cron Scheduler 2-5m, PDF Link Fetch)"]
+        E2["Async Queue Mail Pipeline (Laravel Queue Worker, Chunking 50-100 SMTP)"]
+    end
+
+    Root --> TenantPortal
+    Root --> PublicPortal
+    Root --> OperatorPortal
+    Root --> AutoEngine
+                </pre>
+            </div>
+
+            <h3>1.3 Use Case Diagram (Biểu đồ Use Case Phân quyền Hệ thống)</h3>
+            <div class="diagram-box">
+                <div class="diagram-title">
+                    <span>SƠ ĐỒ 1.3: USE CASE DIAGRAM (HỆ THỐNG PHÂN QUYỀN VẬN HÀNH)</span>
+                    <span class="zoom-hint">🔍 Nhấp để phóng to</span>
+                </div>
+                <pre class="mermaid">
+graph TB
+    subgraph Actors ["Tác nhân Hệ thống"]
+        ADMIN["👤 Tenant Admin"]
+        VIEWER["👤 Tenant Viewer"]
+        READER["👤 Public Investor"]
+        CRON["⏰ Scheduler Cron"]
+    end
+
+    subgraph SystemModules ["Phân hệ Chức năng"]
+        UC1["UC-01: Login JWT & RBAC"]
+        UC2["UC-02: CRUD Accounts Nội bộ"]
+        UC3["UC-03: CRUD Email Templates"]
+        UC4["UC-04: Manage Subscribers & Import CSV/Sheet"]
+        UC5["UC-05: Tra cứu Delivery Audit Log"]
+        UC6["UC-06: Compose & Send Campaign"]
+        UC7["UC-07: Public Form Registration"]
+        UC8["UC-08: Verify Double Opt-In Token"]
+        UC9["UC-09: Unsubscribe Link Action"]
+        UC10["UC-10: Polling E-IR & Dispatch Auto Mail"]
+    end
+
+    ADMIN --> UC1
+    ADMIN --> UC2
+    ADMIN --> UC3
+    ADMIN --> UC4
+    ADMIN --> UC5
+    ADMIN --> UC6
+
+    VIEWER --> UC1
+    VIEWER --> UC4
+    VIEWER --> UC5
+
+    READER --> UC7
+    READER --> UC8
+    READER --> UC9
+
+    CRON --> UC10
+                </pre>
+            </div>
+        </div>
+
+        <!-- Section 2 -->
+        <div id="sec2" class="section-card">
+            <h2>📌 CHƯƠNG 2: BIỂU ĐỒ LUỒNG DỮ LIỆU DFD & VÒNG ĐỜI SUBSCRIBER</h2>
+
+            <h3>2.1 Sequence Diagram: Luồng Đăng ký Double Opt-In & Xác thực Token</h3>
+            <div class="diagram-box">
+                <div class="diagram-title">
+                    <span>SƠ ĐỒ 2.1: SEQUENCE DIAGRAM REGISTRATION & DOUBLE OPT-IN VERIFICATION</span>
+                    <span class="zoom-hint">🔍 Nhấp để phóng to</span>
+                </div>
+                <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Investor as 👤 Nhà đầu tư (Investor)
+    participant FE as 💻 Public Web UI (/register/:code)
+    participant API as ⚙️ Backend API Server
+    participant DB as 🗄️ MySQL Database
+    participant Mail as 📧 Mail Gateway (BlastEngine)
+
+    Investor->>FE: 1. Điền Form đăng ký (Email, CustomerType, EntityType)
+    FE->>FE: 2. Validate email format & Terms Checkbox
+    FE->>API: 3. POST /api/public/subscribers/register
+    API->>DB: 4. Check company exist & quota limit (max_subscribers)
+    API->>DB: 5. Check email duplicate in company
+    API->>API: 6. Generate verify_token (64 chars hex string)
+    API->>DB: 7. INSERT t_subscribers (status='PENDING')
+    API->>Mail: 8. Send Double Opt-In Confirmation Mail
+    Mail-->>Investor: 9. Nhận Mail kèm Link Kích hoạt (/verify/:token)
+    API-->>FE: 10. Return 200 OK (Registration Pending)
+    
+    Note over Investor, Mail: Kích hoạt tài khoản
+    Investor->>FE: 11. Click Link Kích hoạt (/verify/:token)
+    FE->>API: 12. GET /api/public/subscribers/verify/:token
+    API->>DB: 13. Query t_subscribers WHERE verify_token = :token
+    API->>DB: 14. UPDATE status = 'ACTIVE', verified_at = NOW(), verify_token = NULL
+    API->>Mail: 15. Send Auto Welcome Email
+    API-->>FE: 16. Return Success (Subscription Verified Active)
+                </pre>
+            </div>
+
+            <h3>2.2 State Diagram: Sơ đồ Chuyển đổi Vòng đời Trạng thái Subscriber</h3>
+            <div class="diagram-box">
+                <div class="diagram-title">
+                    <span>SƠ ĐỒ 2.2: STATE DIAGRAM SUBSCRIBER LIFECYCLE</span>
+                    <span class="zoom-hint">🔍 Nhấp để phóng to</span>
+                </div>
+                <pre class="mermaid">
+stateDiagram-v2
+    [*] --> PENDING: Form Web Public Submit (Double Opt-In)
+    [*] --> ACTIVE: Admin Import CSV / Sync Google Sheet / Manual Add
+
+    PENDING --> ACTIVE: Investor clicks Verify Token Link
+    PENDING --> [*]: Token Expired (30 days) / Cleanup Job
+
+    ACTIVE --> UNSUBSCRIBED: Investor clicks Unsubscribe Link in Mail Header/Footer
+    ACTIVE --> DELETED: Admin deletes subscriber item from Dashboard
+
+    UNSUBSCRIBED --> ACTIVE: Investor re-subscribes via Web Form & confirms Opt-In
+    DELETED --> [*]
+                </pre>
+            </div>
+
+            <h3>2.3 Activity Diagram: Luồng Hủy đăng ký Unsubscribe 1-Click Action</h3>
+            <div class="diagram-box">
+                <div class="diagram-title">
+                    <span>SƠ ĐỒ 2.3: ACTIVITY DIAGRAM UNSUBSCRIBE ACTION (GỌN GÀNG)</span>
+                    <span class="zoom-hint">🔍 Nhấp để phóng to</span>
+                </div>
+                <pre class="mermaid">
+flowchart LR
+    Start([Reader Click Link]) --> ReadToken[Đọc Token]
+    ReadToken --> QueryDB[Truy vấn DB]
+    QueryDB --> CheckExist{Tồn tại?}
+    CheckExist -->|No| Err[Link Hết hạn]
+    CheckExist -->|Yes| CheckStatus{Trạng thái?}
+    CheckStatus -->|UNSUBSCRIBED| Done[Đã Hủy trước đó]
+    CheckStatus -->|ACTIVE/PENDING| Confirm[Xác nhận Hủy]
+    Confirm --> ClickBtn[Bấm Hủy tin]
+    ClickBtn --> UpdateDB[UPDATE UNSUBSCRIBED]
+    UpdateDB --> LogAudit[Ghi Audit Log]
+    LogAudit --> Success[Hủy thành công]
+                </pre>
+            </div>
+        </div>
+
+        <!-- Section 3 -->
+        <div id="sec3" class="section-card">
+            <h2>📌 CHƯƠNG 3: QUY TRÌNH GỬI MAIL TỰ ĐỘNG & THỦ CÔNG (ACTIVITY & SEQUENCE FLOWS)</h2>
+
+            <h3>3.1 Flowchart: Luồng Tự động Quét Tin Pronexus E-IR & Dispatch Queue</h3>
+            <div class="diagram-box">
+                <div class="diagram-title">
+                    <span>SƠ ĐỒ 3.1: FLOWCHART AUTOMATED E-IR PIPELINE (GỌN GÀNG)</span>
+                    <span class="zoom-hint">🔍 Nhấp để phóng to</span>
+                </div>
+                <pre class="mermaid">
+flowchart LR
+    Cron([⏰ Cron 2-5m]) --> Fetch[php artisan ir:pipeline-fetch]
+    Fetch --> GetComp[Quét Active Companies]
+    GetComp --> CallAPI[Gọi Pronexus E-IR API]
+    CallAPI --> CheckAPI{API OK?}
+    CheckAPI -- "No" --> LogErr[Ghi Log Error]
+    CheckAPI -- "Yes" --> CheckDB{Có tin mới?}
+    CheckDB -- "No" --> Next[Bỏ qua]
+    CheckDB -- "Yes" --> Save[Lưu t_ir_disclosures]
+    Save --> CreateCamp["Tạo Campaign (IR_AUTO)"]
+    CreateCamp --> Dispatch[Dispatch Queue Job]
+                </pre>
+            </div>
+
+            <h3>3.2 Sequence Diagram: Luồng Tạo & Phát hành Chiến dịch Mail Thủ công (Manual Campaign)</h3>
+            <div class="diagram-box">
+                <div class="diagram-title">
+                    <span>SƠ ĐỒ 3.2: SEQUENCE DIAGRAM MANUAL CAMPAIGN CREATION & DISPATCH</span>
+                    <span class="zoom-hint">🔍 Nhấp để phóng to</span>
+                </div>
+                <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Admin as 👤 Tenant Admin
+    participant FE as 💻 Nuxt FE App (/campaigns/create)
+    participant API as ⚙️ Laravel Backend API
+    participant DB as 🗄️ MySQL Database
+    participant Queue as ⚡ Laravel Redis Queue Worker
+    participant Mail as 📧 BlastEngine SMTP / API
+
+    Admin->>FE: 1. Nhập Subject, Body, Chọn Filter (CustomerType, EntityType)
+    FE->>API: 2. POST /api/admin/campaigns/recipient-count (Debounce 300ms)
+    API->>DB: 3. COUNT() Subscribers WHERE status='ACTIVE' AND filters
+    API-->>FE: 4. Return recipient_count (Live Recipient Counter)
+    Admin->>FE: 5. Nhấn Nút "Phát hành Email ngay"
+    FE->>API: 6. POST /api/admin/campaigns
+    API->>DB: 7. INSERT t_email_campaigns (type='MANUAL', status='SENDING')
+    API->>Queue: 8. Dispatch ProcessCampaignJob(campaign_id)
+    API-->>FE: 9. Return 201 Created (Campaign Queue Dispatched)
+    
+    Note over Queue, Mail: Xử lý ngầm theo Chunk
+    Queue->>DB: 10. Query Subscribers Chunk 100
+    Queue->>Queue: 11. Interpolate variables ([企業名], [解除用URL])
+    Queue->>Mail: 12. Send Bulk Email Batch
+    Mail-->>Queue: 13. Delivery Result Status
+    Queue->>DB: 14. INSERT t_email_delivery_logs & UPDATE sent_count/failed_count
+    FE->>API: 15. Polling GET /api/admin/campaigns (5s/lần)
+    API-->>FE: 16. Return status & progress (e.g. 500/1000 Sent)
+    Queue->>DB: 17. UPDATE t_email_campaigns SET status = 'SENT'
+                </pre>
+            </div>
+        </div>
+
+        <!-- Section 4 -->
+        <div id="sec4" class="section-card">
+            <h2>📌 CHƯƠNG 4: BIỂU ĐỒ ERD QUAN HỆ DỮ LIỆU & TỪ ĐIỂN CƠ SỞ DỮ LIỆU (DATABASE DATA DICTIONARY)</h2>
+
+            <h3>4.1 Class Diagram - Backend N-Tier Architecture (Biểu đồ Lớp Laravel API)</h3>
+            <div class="diagram-box">
+                <div class="diagram-title">
+                    <span>SƠ ĐỒ 4.1: CLASS DIAGRAM BACKEND ARCHITECTURE (N-TIER PATTERN)</span>
+                    <span class="zoom-hint">🔍 Nhấp để phóng to</span>
+                </div>
+                <pre class="mermaid">
+graph LR
+    subgraph L1 ["1. Controllers Layer"]
+        C1["SubscriberController"]
+        C2["CampaignController"]
+        C3["TemplateController"]
+        C4["CompanyController"]
+    end
+
+    subgraph L2 ["2. Validation & DTO"]
+        F1["FormRequests / Rules"]
+        F2["JSON Resources"]
+    end
+
+    subgraph L3 ["3. Services (Business Logic)"]
+        S1["SubscriberService"]
+        S2["CsvImportService"]
+        S3["GoogleSheetService"]
+        S4["EIRFetchService"]
+        S5["BlastEngineService"]
+    end
+
+    subgraph L4 ["4. Models & MySQL"]
+        M1["Subscriber / Campaign"]
+        M2["DeliveryLog / Company"]
+        M3["Template / Disclosure"]
+    end
+
+    L1 --> L2
+    L1 --> L3
+    L3 --> L4
+                </pre>
+            </div>
+
+            <h3>4.2 Entity Relationship Diagram (ERD - Biểu đồ Quan hệ Dữ liệu Hệ thống DBHUB IR Mail)</h3>
+            <div class="diagram-box">
+                <div class="diagram-title">
+                    <span>SƠ ĐỒ 4.2: ENTITY RELATIONSHIP DIAGRAM (COMPLETE ERD DIAGRAM)</span>
+                    <span class="zoom-hint">🔍 Nhấp để phóng to</span>
+                </div>
+                <pre class="mermaid">
+erDiagram
+    m_service_plans ||--o{ m_companies : "1 Plan contains N Companies"
+    m_companies ||--o{ m_company_accounts : "1 Company owns N Accounts"
+    m_companies ||--o{ t_subscribers : "1 Company owns N Subscribers"
+    m_companies ||--o{ t_email_templates : "1 Company owns N Templates"
+    m_companies ||--o{ t_email_campaigns : "1 Company owns N Campaigns"
+    m_companies ||--o{ t_ir_disclosures : "1 Company has N Disclosures"
+    
+    t_email_templates ||--o{ t_email_campaigns : "1 Template used by N Campaigns"
+    t_email_campaigns ||--o{ t_email_delivery_logs : "1 Campaign generates N Logs"
+    t_subscribers ||--o{ t_email_delivery_logs : "1 Subscriber receives N Logs"
+    m_companies ||--o{ t_csv_import_logs : "1 Company records N Import Logs"
+
+    m_service_plans {
+        bigint id PK
+        varchar code UK
+        varchar name
+        int max_subscribers
+        decimal monthly_price
+        datetime created_at
+    }
+
+    m_companies {
+        bigint id PK
+        bigint plan_id FK
+        varchar code UK
+        varchar name
+        varchar stock_code
+        varchar contact_email
+        varchar ir_info_url
+        varchar logo_url
+        varchar eir_company_id
+        varchar google_sheet_id
+        tinyint status
+        datetime created_at
+    }
+
+    m_company_accounts {
+        bigint id PK
+        bigint company_id FK
+        varchar name
+        varchar email UK
+        varchar password
+        enum role "ADMIN | VIEWER"
+        tinyint two_factor_enabled
+        tinyint status
+        datetime created_at
+    }
+
+    m_operator_employees {
+        bigint id PK
+        varchar code UK
+        varchar full_name
+        varchar email UK
+        varchar phone
+        varchar password
+        enum role "ADMIN | MANAGER | HR | ACCOUNTANT | STAFF"
+        enum status "ACTIVE | INACTIVE"
+        datetime created_at
+    }
+
+    t_subscribers {
+        bigint id PK
+        bigint company_id FK
+        varchar email
+        enum customer_type "SHAREHOLDER | GENERAL"
+        enum entity_type "INDIVIDUAL | CORPORATE"
+        enum source "WEB_FORM | CSV_IMPORT | GOOGLE_SHEET"
+        enum status "PENDING | ACTIVE | UNSUBSCRIBED"
+        varchar verify_token
+        varchar unsubscribe_token UK
+        datetime verified_at
+        datetime unsubscribed_at
+        datetime created_at
+    }
+
+    t_email_templates {
+        bigint id PK
+        bigint company_id FK
+        varchar code
+        varchar name
+        enum type "IR_AUTO | MANUAL | WELCOME | REGISTRATION_CONFIRM | UNSUBSCRIBE_CONFIRM"
+        varchar subject
+        text header_content
+        text body_content
+        text footer_content
+        tinyint is_default
+        datetime created_at
+    }
+
+    t_email_campaigns {
+        bigint id PK
+        bigint company_id FK
+        bigint template_id FK
+        enum type "IR_AUTO | MANUAL"
+        varchar subject
+        text body_content
+        enum status "DRAFT | SCHEDULED | SENDING | SENT | PARTIAL | FAILED | CANCELLED"
+        int total_recipients
+        int sent_count
+        int failed_count
+        datetime sent_at
+        datetime created_at
+    }
+
+    t_email_delivery_logs {
+        bigint id PK
+        bigint campaign_id FK
+        bigint subscriber_id FK
+        varchar email
+        enum status "SENT | FAILED"
+        text error_message
+        datetime sent_at
+    }
+
+    t_ir_disclosures {
+        bigint id PK
+        bigint company_id FK
+        varchar eir_document_id UK
+        varchar title
+        varchar pdf_url
+        datetime disclosure_date
+        datetime created_at
+    }
+
+    t_csv_import_logs {
+        bigint id PK
+        bigint company_id FK
+        varchar file_name
+        int total_rows
+        int success_rows
+        int failed_rows
+        text error_summary
+        datetime created_at
+    }
+                </pre>
+            </div>
+            <div class="diagram-explain">
+                <strong>💡 Giải thích ngắn gọn Sơ đồ 4.2 (ERD - Database Data Relationship Diagram):</strong>
+                Biểu đồ thể hiện toàn bộ quan hệ 1-N giữa 10 bảng dữ liệu trong hệ thống. Bảng `m_companies` đứng ở vị trí trung tâm liên kết với gói cước `m_service_plans`, tài khoản người dùng `m_company_accounts`, mẫu thư `t_email_templates`, danh sách người đăng ký `t_subscribers` và các chiến dịch email `t_email_campaigns`.
+            </div>
+
+            <h3>4.3 Từ điển Cơ sở Dữ liệu & Quy cách Trường (Database Data Dictionary & Table Definitions)</h3>
+
+            <h4>Bảng 4.3.1: <code>m_service_plans</code> (Gói Cước Hạn Ngạch Thuê Bao)</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tên Trường (Column)</th>
+                        <th>Kiểu Dữ Liệu</th>
+                        <th>Khóa / Constraints</th>
+                        <th>Mặc Định</th>
+                        <th>Giải Thích Ý Nghĩa Nghiệp Vụ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>id</code></td>
+                        <td>BIGINT UNSIGNED</td>
+                        <td><span class="tag-pk">PK</span> AUTO_INCREMENT</td>
+                        <td>NULL</td>
+                        <td>Mã định danh duy nhất của gói dịch vụ.</td>
+                    </tr>
+                    <tr>
+                        <td><code>code</code></td>
+                        <td>VARCHAR(50)</td>
+                        <td>UNIQUE, NOT NULL</td>
+                        <td>NULL</td>
+                        <td>Mã gói cước (ví dụ: `PLAN_BASIC`, `PLAN_PRO`, `PLAN_UNLIMITED`).</td>
+                    </tr>
+                    <tr>
+                        <td><code>name</code></td>
+                        <td>VARCHAR(100)</td>
+                        <td>NOT NULL</td>
+                        <td>NULL</td>
+                        <td>Tên hiển thị gói dịch vụ (ví dụ: "Gói Tiêu Chuẩn 5,000 Subscribers").</td>
+                    </tr>
+                    <tr>
+                        <td><code>max_subscribers</code></td>
+                        <td>INT UNSIGNED</td>
+                        <td>NOT NULL</td>
+                        <td>0</td>
+                        <td>Số lượng Subscriber tối đa công ty được phép lưu trữ (0 = Không giới hạn).</td>
+                    </tr>
+                    <tr>
+                        <td><code>monthly_price</code></td>
+                        <td>DECIMAL(12,2)</td>
+                        <td>NOT NULL</td>
+                        <td>0.00</td>
+                        <td>Giá cước hàng tháng (Yên Nhật JPY).</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4>Bảng 4.3.2: <code>m_companies</code> (Công Ty Doanh Nghiệp Tenants)</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tên Trường (Column)</th>
+                        <th>Kiểu Dữ Liệu</th>
+                        <th>Khóa / Constraints</th>
+                        <th>Mặc Định</th>
+                        <th>Giải Thích Ý Nghĩa Nghiệp Vụ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>id</code></td>
+                        <td>BIGINT UNSIGNED</td>
+                        <td><span class="tag-pk">PK</span> AUTO_INCREMENT</td>
+                        <td>NULL</td>
+                        <td>Mã ID duy nhất của doanh nghiệp niêm yết.</td>
+                    </tr>
+                    <tr>
+                        <td><code>plan_id</code></td>
+                        <td>BIGINT UNSIGNED</td>
+                        <td><span class="tag-fk">FK</span> m_service_plans.id</td>
+                        <td>NULL</td>
+                        <td>Gói cước công ty đang đăng ký sử dụng.</td>
+                    </tr>
+                    <tr>
+                        <td><code>code</code></td>
+                        <td>VARCHAR(50)</td>
+                        <td>UNIQUE, NOT NULL</td>
+                        <td>NULL</td>
+                        <td>Mã định danh URL công khai đăng ký (ví dụ: `sony`, `toyota`).</td>
+                    </tr>
+                    <tr>
+                        <td><code>name</code></td>
+                        <td>VARCHAR(255)</td>
+                        <td>NOT NULL</td>
+                        <td>NULL</td>
+                        <td>Tên đầy đủ của Doanh nghiệp.</td>
+                    </tr>
+                    <tr>
+                        <td><code>stock_code</code></td>
+                        <td>VARCHAR(20)</td>
+                        <td>NULLABLE</td>
+                        <td>NULL</td>
+                        <td>Mã chứng khoán niêm yết (ví dụ: `6758.T`).</td>
+                    </tr>
+                    <tr>
+                        <td><code>eir_company_id</code></td>
+                        <td>VARCHAR(100)</td>
+                        <td>NULLABLE</td>
+                        <td>NULL</td>
+                        <td>Mã ID công ty kết nối với API Pronexus E-IR.</td>
+                    </tr>
+                    <tr>
+                        <td><code>google_sheet_id</code></td>
+                        <td>VARCHAR(255)</td>
+                        <td>NULLABLE</td>
+                        <td>NULL</td>
+                        <td>ID tệp Google Sheet dùng để tự động đồng bộ Subscriber.</td>
+                    </tr>
+                    <tr>
+                        <td><code>status</code></td>
+                        <td>TINYINT</td>
+                        <td>NOT NULL</td>
+                        <td>1</td>
+                        <td>1 = ACTIVE (Đang hoạt động), 0 = SUSPENDED (Đã tạm dừng).</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4>Bảng 4.3.3: <code>t_subscribers</code> (Danh Sách Người Nhận Tin IR)</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tên Trường (Column)</th>
+                        <th>Kiểu Dữ Liệu</th>
+                        <th>Khóa / Constraints</th>
+                        <th>Mặc Định</th>
+                        <th>Giải Thích Ý Nghĩa Nghiệp Vụ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>id</code></td>
+                        <td>BIGINT UNSIGNED</td>
+                        <td><span class="tag-pk">PK</span> AUTO_INCREMENT</td>
+                        <td>NULL</td>
+                        <td>Mã ID duy nhất của người đăng ký nhận tin.</td>
+                    </tr>
+                    <tr>
+                        <td><code>company_id</code></td>
+                        <td>BIGINT UNSIGNED</td>
+                        <td><span class="tag-fk">FK</span> m_companies.id</td>
+                        <td>NULL</td>
+                        <td>Doanh nghiệp sở hữu dữ liệu người nhận này.</td>
+                    </tr>
+                    <tr>
+                        <td><code>email</code></td>
+                        <td>VARCHAR(255)</td>
+                        <td>NOT NULL, INDEX</td>
+                        <td>NULL</td>
+                        <td>Địa chỉ Email của nhà đầu tư.</td>
+                    </tr>
+                    <tr>
+                        <td><code>customer_type</code></td>
+                        <td>ENUM</td>
+                        <td>'SHAREHOLDER', 'GENERAL'</td>
+                        <td>'GENERAL'</td>
+                        <td>Phân loại nhà đầu tư: `SHAREHOLDER` (Cổ đông), `GENERAL` (Cá nhân).</td>
+                    </tr>
+                    <tr>
+                        <td><code>entity_type</code></td>
+                        <td>ENUM</td>
+                        <td>'INDIVIDUAL', 'CORPORATE'</td>
+                        <td>'INDIVIDUAL'</td>
+                        <td>Loại hình đối tượng: `INDIVIDUAL` (Cá nhân), `CORPORATE` (Pháp nhân).</td>
+                    </tr>
+                    <tr>
+                        <td><code>source</code></td>
+                        <td>ENUM</td>
+                        <td>'WEB_FORM', 'CSV_IMPORT', 'GOOGLE_SHEET'</td>
+                        <td>'WEB_FORM'</td>
+                        <td>Nguồn nạp dữ liệu vào hệ thống.</td>
+                    </tr>
+                    <tr>
+                        <td><code>status</code></td>
+                        <td>ENUM</td>
+                        <td>'PENDING', 'ACTIVE', 'UNSUBSCRIBED'</td>
+                        <td>'PENDING'</td>
+                        <td>Trạng thái hoạt động: `PENDING` (Chờ kích hoạt), `ACTIVE` (Hoạt động), `UNSUBSCRIBED` (Đã hủy).</td>
+                    </tr>
+                    <tr>
+                        <td><code>verify_token</code></td>
+                        <td>VARCHAR(64)</td>
+                        <td>NULLABLE, INDEX</td>
+                        <td>NULL</td>
+                        <td>Mã Token xác thực 2 bước Double Opt-in.</td>
+                    </tr>
+                    <tr>
+                        <td><code>unsubscribe_token</code></td>
+                        <td>VARCHAR(64)</td>
+                        <td>UNIQUE, NOT NULL</td>
+                        <td>NULL</td>
+                        <td>Mã Token duy nhất phục vụ hủy đăng ký 1-click.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4>Bảng 4.3.4: <code>t_email_campaigns</code> (Chiến Dịch Email Tin Tức)</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tên Trường (Column)</th>
+                        <th>Kiểu Dữ Liệu</th>
+                        <th>Khóa / Constraints</th>
+                        <th>Mặc Định</th>
+                        <th>Giải Thích Ý Nghĩa Nghiệp Vụ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>id</code></td>
+                        <td>BIGINT UNSIGNED</td>
+                        <td><span class="tag-pk">PK</span> AUTO_INCREMENT</td>
+                        <td>NULL</td>
+                        <td>Mã ID duy nhất của đợt phát hành email.</td>
+                    </tr>
+                    <tr>
+                        <td><code>company_id</code></td>
+                        <td>BIGINT UNSIGNED</td>
+                        <td><span class="tag-fk">FK</span> m_companies.id</td>
+                        <td>NULL</td>
+                        <td>Công ty phát hành chiến dịch.</td>
+                    </tr>
+                    <tr>
+                        <td><code>type</code></td>
+                        <td>ENUM</td>
+                        <td>'IR_AUTO', 'MANUAL'</td>
+                        <td>'MANUAL'</td>
+                        <td>Loại chiến dịch: `IR_AUTO` (Tự động cào E-IR) hoặc `MANUAL` (Thủ công).</td>
+                    </tr>
+                    <tr>
+                        <td><code>subject</code></td>
+                        <td>VARCHAR(255)</td>
+                        <td>NOT NULL</td>
+                        <td>NULL</td>
+                        <td>Tiêu đề Email phát hành.</td>
+                    </tr>
+                    <tr>
+                        <td><code>status</code></td>
+                        <td>ENUM</td>
+                        <td>'DRAFT', 'SENDING', 'SENT', 'PARTIAL', 'FAILED'</td>
+                        <td>'DRAFT'</td>
+                        <td>Trạng thái xử lý chiến dịch.</td>
+                    </tr>
+                    <tr>
+                        <td><code>total_recipients</code></td>
+                        <td>INT UNSIGNED</td>
+                        <td>NOT NULL</td>
+                        <td>0</td>
+                        <td>Tổng số nhà đầu tư thỏa mãn bộ lọc cần gửi.</td>
+                    </tr>
+                    <tr>
+                        <td><code>sent_count</code></td>
+                        <td>INT UNSIGNED</td>
+                        <td>NOT NULL</td>
+                        <td>0</td>
+                        <td>Số lượng email phát hành thành công.</td>
+                    </tr>
+                    <tr>
+                        <td><code>failed_count</code></td>
+                        <td>INT UNSIGNED</td>
+                        <td>NOT NULL</td>
+                        <td>0</td>
+                        <td>Số lượng email bị lỗi khi giao tiếp Gateway.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4>Bảng 4.3.5: <code>t_email_delivery_logs</code> (Nhật Ký Phát Email Audit Trail)</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tên Trường (Column)</th>
+                        <th>Kiểu Dữ Liệu</th>
+                        <th>Khóa / Constraints</th>
+                        <th>Mặc Định</th>
+                        <th>Giải Thích Ý Nghĩa Nghiệp Vụ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>id</code></td>
+                        <td>BIGINT UNSIGNED</td>
+                        <td><span class="tag-pk">PK</span> AUTO_INCREMENT</td>
+                        <td>NULL</td>
+                        <td>Mã ID bản ghi nhật ký.</td>
+                    </tr>
+                    <tr>
+                        <td><code>campaign_id</code></td>
+                        <td>BIGINT UNSIGNED</td>
+                        <td><span class="tag-fk">FK</span> t_email_campaigns.id</td>
+                        <td>NULL</td>
+                        <td>Thuộc chiến dịch email nào.</td>
+                    </tr>
+                    <tr>
+                        <td><code>subscriber_id</code></td>
+                        <td>BIGINT UNSIGNED</td>
+                        <td><span class="tag-fk">FK</span> t_subscribers.id</td>
+                        <td>NULL</td>
+                        <td>Người nhận email cụ thể.</td>
+                    </tr>
+                    <tr>
+                        <td><code>status</code></td>
+                        <td>ENUM</td>
+                        <td>'SENT', 'FAILED'</td>
+                        <td>'SENT'</td>
+                        <td>Kết quả gửi: `SENT` (Thành công), `FAILED` (Thất bại).</td>
+                    </tr>
+                    <tr>
+                        <td><code>error_message</code></td>
+                        <td>TEXT</td>
+                        <td>NULLABLE</td>
+                        <td>NULL</td>
+                        <td>Chi tiết mã lỗi trả về từ BlastEngine Gateway (nếu có).</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Section 5 -->
+        <div id="sec5" class="section-card">
+            <h2>📌 CHƯƠNG 5: SƠ ĐỒ TRIỂN KHAI HẠ TẦNG AWS CLOUD ARCHITECTURE</h2>
+
+            <h3>5.1 AWS Cloud Infrastructure Topology Diagram</h3>
+            <div class="diagram-box">
+                <div class="diagram-title">
+                    <span>SƠ ĐỒ 5.1: AWS CLOUD INFRASTRUCTURE DEPLOYMENT DIAGRAM</span>
+                    <span class="zoom-hint">🔍 Nhấp để phóng to</span>
+                </div>
+                <pre class="mermaid">
+graph TD
+    Client["🌐 Internet Clients (Browser / Investor)"]
+    Route53["DNS Route 53"]
+    ALB["AWS Application Load Balancer"]
+    
+    subgraph VPC ["AWS VPC (Virtual Private Cloud)"]
+        subgraph PublicSubnet ["Public Subnet (DMZ)"]
+            NAT["NAT Gateway"]
+        end
+        
+        subgraph PrivateSubnet ["Private Subnet (App & DB)"]
+            EC2_FE["Nuxt.js Vue SSR Frontend (Node.js)"]
+            EC2_BE["Laravel REST API Server (Nginx + PHP-FPM)"]
+            EC2_Worker["Laravel Queue Worker (Async Supervisor Jobs)"]
+            Redis["Amazon ElastiCache Redis (Session & Queue)"]
+            RDS["Amazon RDS MySQL Multi-AZ (Database)"]
+        end
+    end
+    
+    BlastEngine["📧 BlastEngine External SMTP / API Gateway"]
+    EIR_API["🌐 Pronexus E-IR External REST API"]
+    S3["AWS S3 Storage (Log & Attachments)"]
+
+    Client --> Route53
+    Route53 --> ALB
+    ALB --> EC2_FE
+    ALB --> EC2_BE
+    
+    EC2_BE --> Redis
+    EC2_BE --> RDS
+    EC2_Worker --> Redis
+    EC2_Worker --> RDS
+    
+    EC2_Worker --> NAT
+    NAT --> BlastEngine
+    NAT --> EIR_API
+    EC2_BE --> S3
+                </pre>
+            </div>
+            <div class="diagram-explain">
+                <strong>💡 Giải thích ngắn gọn Sơ đồ 5.1 (AWS Infrastructure Architecture):</strong>
+                Mô hình hạ tầng AWS VPC bảo mật cao: <strong>Route 53</strong> định tuyến qua <strong>Application Load Balancer (ALB)</strong> ➔ Đi vào Private Subnet chứa <strong>Nuxt.js Frontend</strong> và <strong>Laravel API Backend</strong>. Hệ thống dữ liệu sử dụng <strong>RDS MySQL Multi-AZ</strong> kết hợp <strong>Amazon ElastiCache Redis</strong> cho Queue & Caching. Tất cả kết nối gọi ra ngoài API E-IR và BlastEngine đều đi qua <strong>NAT Gateway</strong> bảo mật.
+            </div>
+        </div>
+
+        <!-- Section 6 -->
+        <div id="sec6" class="section-card">
+            <h2>📌 CHƯƠNG 6: MA TRẬN BẢO MẬT & PHÂN QUYỀN RBAC</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Phân hệ / Hành động</th>
+                        <th>ADMIN</th>
+                        <th>VIEWER</th>
+                        <th>Xử lý Giao diện & Hệ thống khi phạm quyền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Xem Trang Dashboard & Thống kê</td>
+                        <td><span class="tag-status tag-active">Cho phép</span></td>
+                        <td><span class="tag-status tag-active">Cho phép</span></td>
+                        <td>Viewer xem toàn bộ biểu đồ và báo cáo.</td>
+                    </tr>
+                    <tr>
+                        <td>Tra cứu Đối chiếu Lịch sử Gửi Mail Subscriber</td>
+                        <td><span class="tag-status tag-active">Cho phép</span></td>
+                        <td><span class="tag-status tag-active">Cho phép</span></td>
+                        <td>Viewer mở Modal xem lịch sử nhật ký phát mail chi tiết từng người nhận.</td>
+                    </tr>
+                    <tr>
+                        <td>Tạo / Chỉnh sửa Accounts nội bộ</td>
+                        <td><span class="tag-status tag-active">Cho phép</span></td>
+                        <td><span class="tag-status tag-blocked">Bị chặn</span></td>
+                        <td>Ẩn nút "Create Account". Truy cập trực tiếp URL ➔ Redirect về <code>/accounts</code> kèm thông báo error.</td>
+                    </tr>
+                    <tr>
+                        <td>Tạo / Chỉnh sửa Mẫu Email Templates</td>
+                        <td><span class="tag-status tag-active">Cho phép</span></td>
+                        <td><span class="tag-status tag-blocked">Bị chặn</span></td>
+                        <td>Ẩn nút Thêm/Sửa. Chặn truy cập <code>/templates/create</code> & <code>/templates/:id/edit</code>.</td>
+                    </tr>
+                    <tr>
+                        <td>Phát hành Chiến dịch Email Thủ công</td>
+                        <td><span class="tag-status tag-active">Cho phép</span></td>
+                        <td><span class="tag-status tag-blocked">Bị chặn</span></td>
+                        <td>Ẩn nút "Compose Email" và nút "Send/Retry". Khóa API POST `/api/admin/campaigns`.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Section 7 -->
+        <div id="sec7" class="section-card">
+            <h2>📌 CHƯƠNG 7: MA TRẬN TEST CASES QA & QUY TẮC VALIDATION DỮ LIỆU</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mã Test Case</th>
+                        <th>Chức Năng Kiểm Thử</th>
+                        <th>Dữ Liệu Đầu Vào (Input)</th>
+                        <th>Kịch Bản Thao Tác</th>
+                        <th>Kết Quả Mong Đợi (Expected Outcome)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>TC-AUTH-01</code></td>
+                        <td>Đăng nhập thành công</td>
+                        <td>Email & Password hợp lệ</td>
+                        <td>User nhập đúng tài khoản Admin/Viewer</td>
+                        <td>Trả về JWT Token 200 OK, chuyển hướng tới Dashboard.</td>
+                    </tr>
+                    <tr>
+                        <td><code>TC-AUTH-02</code></td>
+                        <td>Đăng nhập sai password</td>
+                        <td>Email đúng, Password sai</td>
+                        <td>Nhấn nút Đăng nhập</td>
+                        <td>Hiển thị Alert lỗi màu đỏ, giữ nguyên form, không reload trang.</td>
+                    </tr>
+                    <tr>
+                        <td><code>TC-SUB-01</code></td>
+                        <td>Kiểm tra Hạn ngạch Quota Plan</td>
+                        <td>Thêm 1 Subscriber khi DB đã đạt `max_subscribers`</td>
+                        <td>Bấm Save Subscriber</td>
+                        <td>Trả về lỗi 422 "Gói cước đã đạt giới hạn tối đa người đăng ký".</td>
+                    </tr>
+                    <tr>
+                        <td><code>TC-SUB-02</code></td>
+                        <td>Hủy đăng ký Unsubscribe Token</td>
+                        <td>Click Link kèm `unsubscribe_token` hợp lệ</td>
+                        <td>Bấm nút Hủy nhận tin</td>
+                        <td>Cập nhật `status = UNSUBSCRIBED`, không thể gửi mail tới địa chỉ này nữa.</td>
+                    </tr>
+                    <tr>
+                        <td><code>TC-CAMP-01</code></td>
+                        <td>Realtime Recipient Count</td>
+                        <td>Chọn Filter `customer_type = SHAREHOLDER`</td>
+                        <td>Thay đổi Dropdown Filter</td>
+                        <td>API đếm chính xác số Subscribers ACTIVE thỏa mãn bộ lọc.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Section 8 -->
+        <div id="sec8" class="section-card">
+            <h2>📌 CHƯƠNG 8: QUY TRÌNH PHÂN TÍCH CHI TIẾT TỪNG CHỨC NĂNG (STEP-BY-STEP FUNCTIONAL SPECIFICATION FOR DEV & QA)</h2>
+
+            <div class="step-block">
+                <h4>🔑 8.1 Chức năng Đăng nhập & Xác thực Phân quyền (Login, JWT & RBAC)</h4>
+                <p><strong>Mô tả:</strong> Cho phép tài khoản Quản trị viên (ADMIN) và Xem thông tin (VIEWER) đăng nhập vào Tenant Admin Portal.</p>
+                <ul>
+                    <li><strong>Bước 1 (Client Request):</strong> User nhập <code>email</code> và <code>password</code> tại trang `/login`. Vue.js gửi POST `/api/admin/auth/login`.</li>
+                    <li><strong>Bước 2 (Validation):</strong> FormRequest validate định dạng email, kiểm tra rỗng. Nếu sai ➔ Trả về HTTP 422 Unprocessable Entity.</li>
+                    <li><strong>Bước 3 (Authentication Check):</strong> `AuthService` truy vấn bảng `m_company_accounts` theo email. Sử dụng `Hash::check()` so sánh mật khẩu Bcrypt. Nếu status = `BLOCKED` ➔ Trả về 403 Forbidden.</li>
+                    <li><strong>Bước 4 (JWT Generation):</strong> Nếu hợp lệ, sinh JWT Token chứa payload `sub` (account_id), `company_id`, `role` (ADMIN/VIEWER) và thời hạn 24 giờ.</li>
+                    <li><strong>Bước 5 (Frontend Storage & RBAC Guard):</strong> Nuxt/Vue lưu Token vào Pinia Store & LocalStorage. Thiết lập `Authorization: Bearer <Token>` cho mọi API request sau. Router Guard kiểm tra quyền hạn nếu tài khoản VIEWER truy cập trang sửa đổi.</li>
+                </ul>
+            </div>
+
+            <div class="step-block">
+                <h4>➕ 8.2 Chức năng Thêm mới Email / Import CSV / Sync Google Sheet (Subscribers Management)</h4>
+                <p><strong>Mô tả:</strong> Nạp danh sách nhà đầu tư nhận tin IR vào hệ thống qua 3 phương thức.</p>
+                <ul>
+                    <li><strong>Phương thức A (Thêm thủ công 1 email):</strong>
+                        <ol>
+                            <li>Admin nhập email, customer_type (Cổ đông/Thường) và entity_type (Cá nhân/Pháp nhân).</li>
+                            <li>API kiểm tra giới hạn gói cước `plan.max_subscribers`. Nếu vượt quá ➔ Báo lỗi "Gói cước đạt hạn ngạch tối đa".</li>
+                            <li>Tạo mới bản ghi trong `t_subscribers` với `status = ACTIVE`, sinh `unsubscribe_token` ngẫu nhiên 64 ký tự.</li>
+                        </ol>
+                    </li>
+                    <li><strong>Phương thức B (Import file CSV hàng loạt):</strong>
+                        <ol>
+                            <li>Admin upload file `.csv` tại Modal Import. Server đọc Stream file CSV.</li>
+                            <li>Validate cú pháp email từng dòng. Loại bỏ các email trùng lặp nội bộ file và trùng lặp DB.</li>
+                            <li>Thực hiện `insertBatch` vào `t_subscribers` (Chunk 500 bản ghi/lần). Lưu kết quả vào bảng `t_csv_import_logs` (thành công / dòng bị lỗi).</li>
+                        </ol>
+                    </li>
+                    <li><strong>Phương thức C (Tự động Sync từ Google Sheet):</strong>
+                        <ol>
+                            <li>Cron Job hoặc Admin nhấn nút "Đồng bộ ngay". Backend gọi Google Sheets API qua `google_sheet_id`.</li>
+                            <li>Map các cột Email, Loại KH, Loại Pháp nhân. So sánh chênh lệch dữ liệu để nạp các dòng mới vào DB với `source = GOOGLE_SHEET`.</li>
+                        </ol>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="step-block">
+                <h4>📩 8.3 Chức năng Soạn & Phát hành Chiến dịch Email Thủ công (Manual Campaign)</h4>
+                <p><strong>Mô tả:</strong> Cho phép Admin tự soạn bản tin tin tức riêng và phát hàng loạt đến danh sách người nhận theo bộ lọc.</p>
+                <ul>
+                    <li><strong>Bước 1 (Realtime Recipient Counter):</strong> Khi Admin chọn bộ lọc `customer_type` / `entity_type`, UI gọi POST `/api/admin/campaigns/recipient-count` (Debounce 300ms) để hiển thị số nhà đầu tư thỏa mãn.</li>
+                    <li><strong>Bước 2 (Save Draft / Submit):</strong> Bấm "Phát hành", API tạo bản ghi `t_email_campaigns` với `status = SENDING`, `total_recipients = N`.</li>
+                    <li><strong>Bước 3 (Queue Chunking & BlastEngine Send):</strong> Dispatch `SendCampaignJob` vào Laravel Queue. Job thực hiện:
+                        <ul>
+                            <li>Truy vấn danh sách ACTIVE Subscribers thỏa mãn bộ lọc (Chunk 100 emails/lần).</li>
+                            <li>Thay thế biến nội suy `[解除用URL]` cho từng người nhận.</li>
+                            <li>Gọi API BlastEngine Bulk Mailer phát mail. Ghi nhận nhật ký vào `t_email_delivery_logs`.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Bước 4 (Frontend Progress Polling):</strong> Trang web khởi tạo Polling 5s/lần cập nhật tỷ lệ `sent_count / total_recipients`. Khi hoàn tất, chuyển `status = SENT`.</li>
+                </ul>
+            </div>
+
+            <div class="step-block">
+                <h4>🔄 8.4 Chức năng Polling E-IR API & Gửi Email Tự động (Automated IR_AUTO Pipeline)</h4>
+                <p><strong>Mô tả:</strong> Tự động phát hiện công bố thông tin mới của doanh nghiệp và gửi mail IR tức thì.</p>
+                <ul>
+                    <li><strong>Bước 1 (Cron Polling):</strong> Tiến trình `php artisan ir:pipeline-fetch` chạy định kỳ 2-5 phút/lần.</li>
+                    <li><strong>Bước 2 (API Call & Deduplication):</strong> Gọi REST API Pronexus E-IR với `eir_company_id`. Lấy danh sách tin tức JSON. Kiểm tra `eir_document_id` trong bảng `t_ir_disclosures`. Nếu đã tồn tại ➔ Bỏ qua.</li>
+                    <li><strong>Bước 3 (Auto Campaign Creation):</strong> Lưu disclosure mới vào DB. Lấy Template mặc định loại `IR_AUTO`. Tạo bản ghi `t_email_campaigns` loại `IR_AUTO`.</li>
+                    <li><strong>Bước 4 (Async Email Dispatch):</strong> Nạp toàn bộ ACTIVE Subscribers của công ty, thay thế biến `[開示タイトル]`, `[開示URL]`, `[解除用URL]` và đẩy vào Queue phát mail tự động.</li>
+                </ul>
+            </div>
+
+            <div class="step-block">
+                <h4>📝 8.5 Chức năng Quản lý Templates & Nội suy Biến (Email Template Interpolation)</h4>
+                <p><strong>Mô tả:</strong> Cấu hình các mẫu thư `IR_AUTO`, `REGISTRATION_CONFIRM`, `UNSUBSCRIBE_CONFIRM`, `MANUAL`.</p>
+                <ul>
+                    <li><strong>Interpolation Engine (Trình nội suy biến):</strong> Trước khi phát email, hệ thống quét chuỗi template và tự động thay thế:
+                        <ul>
+                            <li><code>[企業名]</code> ➔ Tên doanh nghiệp từ <code>m_companies.name</code></li>
+                            <li><code>[IR情報URL]</code> ➔ Trang tin IR từ <code>m_companies.ir_info_url</code></li>
+                            <li><code>[解除用URL]</code> ➔ Link hủy đăng ký duy nhất <code>https://domain/unsubscribe/{unsubscribe_token}</code></li>
+                            <li><code>[開示タイトル]</code> ➔ Tiêu đề bản tin công bố từ E-IR</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="step-block">
+                <h4>🔍 8.6 Chức năng Tra cứu & Đối chiếu Lịch sử Gửi Email (Subscriber Delivery Audit Log)</h4>
+                <p><strong>Mô tả:</strong> Kiểm tra xem một địa chỉ email cụ thể đã được hệ thống gửi bao nhiêu tin, vào thời gian nào và trạng thái thành công/thất bại ra sao.</p>
+                <ul>
+                    <li><strong>Bước 1:</strong> Tại danh sách `/subscribers`, Admin/Viewer tìm kiếm địa chỉ email cần đối chiếu. Nhấn nút Icon đồng hồ (Audit History).</li>
+                    <li><strong>Bước 2:</strong> Frontend mở Modal "Email Delivery Audit Log", gửi GET `/api/admin/subscribers/{id}/delivery-logs`.</li>
+                    <li><strong>Bước 3:</strong> Backend thực hiện SQL Join `t_email_delivery_logs` với `t_email_campaigns` để lấy danh sách các đợt phát mail.</li>
+                    <li><strong>Bước 4:</strong> Hiển thị Timeline gồm: Thời gian phát `sent_at`, Tiêu đề email `subject`, Loại chiến dịch (Tự động / Thủ công) và Trạng thái (`SENT` / `FAILED`).</li>
+                </ul>
+            </div>
+
+        </div>
+
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+
+    const modal = document.getElementById('diagramModal');
+    const modalContent = document.getElementById('modalSvgContainer');
+    const closeModal = document.getElementById('closeModal');
+
+    setTimeout(() => {
+        document.querySelectorAll('.diagram-box').forEach(box => {
+            box.style.cursor = 'zoom-in';
+            box.addEventListener('click', function() {
+                const svg = box.querySelector('svg');
+                if (svg) {
+                    modalContent.innerHTML = svg.outerHTML;
+                    modal.style.display = 'flex';
+                }
+            });
+        });
+    }, 1000);
+
+    closeModal.addEventListener('click', function() {
+        modal.style.display = 'none';
+    });
+
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) modal.style.display = 'none';
+    });
+
+    window.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') modal.style.display = 'none';
+    });
+});
+</script>
+
+</body>
+</html>
